@@ -1,0 +1,10 @@
+{
+  "name": "profile-assets",
+  "private": true,
+  "description": "Fonts for gen.py. npm install && pip install fonttools brotli pillow && python3 gen.py",
+  "dependencies": {
+    "@fontsource/instrument-serif": "^5.0.0",
+    "@fontsource/inter": "^5.0.0",
+    "@fontsource/jetbrains-mono": "^5.0.0"
+  }
+}
