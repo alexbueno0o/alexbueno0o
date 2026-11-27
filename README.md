@@ -51,13 +51,12 @@
 
 <br><br>
 
-<a href="mailto:alejandro46520@gmail.com"><picture>
+<a href="https://www.linkedin.com/in/alejandrobuenogonzalez"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/closing-dark.svg">
-  <img src="assets/closing-light.svg" width="100%" alt="Let's build something reliable. alejandro46520@gmail.com">
+  <img src="assets/closing-light.svg" width="100%" alt="Let's build something reliable. Connect on LinkedIn.">
 </picture></a>
 
 <p align="center">
-  <a href="mailto:alejandro46520@gmail.com">Email</a> &nbsp;·&nbsp;
   <a href="https://www.linkedin.com/in/alejandrobuenogonzalez">LinkedIn</a> &nbsp;·&nbsp;
   <a href="https://github.com/alexbueno0o?tab=repositories">Repositories</a>
 </p>
