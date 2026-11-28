@@ -27,7 +27,7 @@
 <a href="https://github.com/alexbueno0o/heartbeat-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-heartbeat-quest-dark.svg"><img src="assets/card-heartbeat-quest-light.svg" width="49%" alt="Heartbeat Quest, a pixel-art love letter disguised as an RPG. TypeScript, Canvas, Web Audio."></picture></a>
 </p>
 <p>
-<a href="https://github.com/alexbueno0o/maxi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-maxi-dark.svg"><img src="assets/card-maxi-light.svg" width="49%" alt="Maxi, a personal assistant you talk to, on local AI. Python, Svelte, Ollama, voice, MCP."></picture></a>
+<a href="https://github.com/alexbueno0o/maxi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-maxi-dark.svg"><img src="assets/card-maxi-light.svg" width="49%" alt="Maxi, your whole life kept up to date by itself, with an assistant you talk to. Python, Svelte, WebGL, Ollama, voice."></picture></a>
 <a href="https://github.com/alexbueno0o?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-archive-dark.svg"><img src="assets/card-archive-light.svg" width="49%" alt="All repositories."></picture></a>
 </p>
 

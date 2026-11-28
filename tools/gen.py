@@ -382,28 +382,31 @@ def v_ferry(t):
 
 
 def v_maxi(t):
-    """An orb that listens and a conversation: the instant route first, then the model with a tool."""
+    """A sphere of points with every area of life around it, joined by leader lines, filling in by itself."""
     acc, ink, mut = t["accent"], t["ink"], t["muted"]
-    gid = "orb" + acc.lstrip("#")
-    v = [f'<defs><radialGradient id="{gid}" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#eafffa"/>'
-         f'<stop offset=".45" stop-color="{acc}"/><stop offset="1" stop-color="{ink}" stop-opacity=".55"/></radialGradient></defs>',
-         f'<circle cx="58" cy="64" r="40" stroke="{acc}" stroke-opacity=".35">'
-         f'<animate attributeName="r" values="36;44;36" dur="2.4s" repeatCount="indefinite"/>'
-         f'<animate attributeName="stroke-opacity" values=".45;0;.45" dur="2.4s" repeatCount="indefinite"/></circle>',
-         f'<circle cx="58" cy="64" r="29" fill="url(#{gid})"><animate attributeName="r" values="28;30.5;28" dur="2.4s" '
-         f'repeatCount="indefinite"/></circle>']
-    for k in range(9):
-        x, low, high = 34 + k * 6, 3 + (k % 3), 8 + (4 - abs(4 - k)) * 3
-        v.append(f'<rect x="{x}" y="118" width="3" height="{low}" rx="1.5" fill="{acc}"><animate attributeName="height" '
-                 f'values="{low};{high};{low}" dur="{0.7 + k % 4 * 0.15:.2f}s" repeatCount="indefinite"/>'
-                 f'<animate attributeName="y" values="{124 - low / 2};{124 - high / 2};{124 - low / 2}" dur="{0.7 + k % 4 * 0.15:.2f}s" '
-                 f'repeatCount="indefinite"/></rect>')
-    lines = [(30, "mono", 9, mut, "→ I spent 12.50 on lunch", 0.05), (48, "sans", 12, ink, "Logged €12.50 for lunch.", 0.12),
-             (62, "mono", 8, acc, "INSTANT · 4 MS · LOG_EXPENSE", 0.16), (88, "mono", 9, mut, "→ and in 10 years, saving 200 more?", 0.36),
-             (106, "sans", 12, ink, "Most likely around €122,000.", 0.5), (120, "mono", 8, acc, "LOCAL MODEL · TOOL: PROJECTION", 0.54)]
-    for y, font, size, colour, text, at in lines:
-        v.append(f'<g opacity="0">{appear(at, 8)}{T(118, y, text, font, size, colour, ls=1 if size == 8 else 0)}</g>')
-    v.append(T(VW / 2, 152, "voice  ·  local LLM  ·  tools  ·  memory  ·  evals", "mono", 9, mut, anchor="middle"))
+    cx, cy, r = 70, 72, 34
+    v = [f'<circle cx="{cx}" cy="{cy}" r="{r + 12}" stroke="{mut}" stroke-opacity=".25" stroke-dasharray="1 4"/>',
+         f'<ellipse cx="{cx}" cy="{cy}" rx="{r + 18}" ry="9" stroke="{acc}" stroke-opacity=".45" transform="rotate(-18 {cx} {cy})">'
+         f'<animate attributeName="ry" values="9;13;9" dur="6s" repeatCount="indefinite"/></ellipse>']
+    golden, n = math.pi * (3 - math.sqrt(5)), 150
+    for i in range(n):  # points on a sphere, seen from slightly above: brighter in front
+        y = 1 - 2 * i / (n - 1)
+        ring, a = math.sqrt(1 - y * y), golden * i
+        x, z = math.cos(a) * ring, math.sin(a) * ring
+        yy, zz = y * math.cos(0.35) - z * math.sin(0.35), y * math.sin(0.35) + z * math.cos(0.35)
+        if zz < -0.2:
+            continue
+        v.append(f'<circle cx="{cx + x * r:.1f}" cy="{cy - yy * r:.1f}" r="{0.7 + zz * 0.55:.2f}" fill="{acc}" opacity="{0.25 + zz * 0.6:.2f}"/>')
+    areas = [(30, "Money", "€393 left"), (62, "Health", "99% of goals"), (94, "Car", "inspection in 18 d"), (126, "Career", "2 interviews")]
+    for k, (y, name, value) in enumerate(areas):
+        at = 0.08 + k * 0.12
+        nx, ny = cx + r * 0.92, cy + (y - cy) * 0.55
+        v.append(f'<g opacity="0">{appear(at, 8)}<polyline points="{nx:.1f},{ny:.1f} 136,{y} 152,{y}" stroke="{acc}" stroke-opacity=".55"/>'
+                 f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="2.2" fill="{acc}"/>'
+                 f'{T(158, y - 2, name, "sans", 11, mut)}{T(158, y + 12, value, "sans", 13, ink)}</g>')
+    v.append(f'<g opacity="0">{appear(0.62, 8)}{T(VW - 8, 64, "83", "sans", 34, ink, anchor="end")}'
+             f'{T(VW - 8, 80, "LIFE INDEX", "mono", 8, acc, anchor="end", ls=1)}</g>')
+    v.append(T(VW / 2, 158, "calendars  ·  bank  ·  phone  ·  markets  →  set once", "mono", 9, mut, anchor="middle"))
     return "".join(v)
 
 
@@ -541,7 +544,7 @@ PROJECTS = [
     ("ferry", "02", "Ferry", "Enterprise", "Capture, check and move legacy databases", ["Python", "SQLAlchemy", "Access", "SQL Server"], "Released", v_ferry),
     ("amordoku", "03", "Amordoku", "Personal", "Personalised logic puzzle generator", ["React", "TypeScript", "Web Worker", "PDF"], "Live", v_amordoku),
     ("heartbeat-quest", "04", "Heartbeat Quest", "Personal", "A pixel-art love letter disguised as an RPG", ["TypeScript", "Canvas", "Web Audio"], "Playable", v_quest),
-    ("maxi", "05", "Maxi", "Personal", "A personal assistant you talk to, on local AI", ["Python", "Svelte", "Ollama", "Voice", "MCP"], "Released", v_maxi),
+    ("maxi", "05", "Maxi", "Personal", "Your whole life, kept up to date by itself", ["Python", "Svelte", "WebGL", "Ollama", "Voice"], "Released", v_maxi),
 ]
 
 
