@@ -19,15 +19,15 @@
   <img src="assets/s-work-light.svg" width="100%" alt="02 Selected work. Things I have built.">
 </picture>
 <p>
-<a href="https://github.com/alexbueno0o/dben"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-dben-dark.svg"><img src="assets/card-dben-light.svg" width="49%" alt="DBEN, legacy database migration framework. PHP 8, SQL Server, ADO/ODBC."></picture></a>
-<a href="https://github.com/alexbueno0o/mint"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-mint-dark.svg"><img src="assets/card-mint-light.svg" width="49%" alt="MINT, production forecasting platform. PHP, SQL Server, JavaScript."></picture></a>
+<a href="https://github.com/alexbueno0o/keel"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-keel-dark.svg"><img src="assets/card-keel-light.svg" width="49%" alt="Keel, a metadata-driven kernel for business apps. Python, FastAPI, SQLAlchemy, HTMX."></picture></a>
+<a href="https://github.com/alexbueno0o/ferry"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-ferry-dark.svg"><img src="assets/card-ferry-light.svg" width="49%" alt="Ferry, capture, check and move legacy databases. Python, SQLAlchemy, Access, SQL Server."></picture></a>
 </p>
 <p>
-<a href="https://github.com/alexbueno0o/maxi"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-maxi-dark.svg"><img src="assets/card-maxi-light.svg" width="49%" alt="MAXI, a personal operating system. In progress."></picture></a>
-<a href="https://github.com/alexbueno0o/amordoku"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-amordoku-dark.svg"><img src="assets/card-amordoku-light.svg" width="49%" alt="Amordoku, personalised logic puzzle generator."></picture></a>
+<a href="https://github.com/alexbueno0o/amordoku"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-amordoku-dark.svg"><img src="assets/card-amordoku-light.svg" width="49%" alt="Amordoku, personalised logic puzzle generator. React, TypeScript, Web Worker, PDF."></picture></a>
+<a href="https://github.com/alexbueno0o/heartbeat-quest"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-heartbeat-quest-dark.svg"><img src="assets/card-heartbeat-quest-light.svg" width="49%" alt="Heartbeat Quest, a pixel-art love letter disguised as an RPG. TypeScript, Canvas, Web Audio."></picture></a>
 </p>
 <p>
-<a href="https://github.com/alexbueno0o/pixel"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-pixel-dark.svg"><img src="assets/card-pixel-light.svg" width="49%" alt="Pixel, a pixel-art web game. HTML, CSS, JavaScript."></picture></a>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-maxi-dark.svg"><img src="assets/card-maxi-light.svg" width="49%" alt="Maxi, a personal operating system. In progress."></picture>
 <a href="https://github.com/alexbueno0o?tab=repositories"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-archive-dark.svg"><img src="assets/card-archive-light.svg" width="49%" alt="All repositories."></picture></a>
 </p>
 

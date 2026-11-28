@@ -12,6 +12,7 @@ import io
 import math
 import os
 import random
+import re
 
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
@@ -302,6 +303,7 @@ VW, VH = CW - 48, 170      # visual band, local coordinates
 
 
 def card(t, gid, idx, name, kind, desc, stack, status, visual):
+    assert measure(desc, "sans", 14) <= VW, f"{name}: description too long"
     defs, body = tile(0, 0, CW, CH, t, gid, (0.5, 0.0))
     b = [body.replace(f'width="{W-1}"', f'width="{CW-1}"'),
          f'<rect x="24" y="24" width="{VW}" height="{VH}" rx="12" fill="{t["tile2"]}"/>',
@@ -318,43 +320,64 @@ def docw(w, h, body, t, title, defs):
     return doc(h, body, t, title, defs).replace(f'width="{W}" height="{h}" viewBox="0 0 {W} {h}"', f'width="{w}" height="{h}" viewBox="0 0 {w} {h}"', 1)
 
 
-def v_dben(t):
-    v = []
-    lx, rx = 22, 250
-    for i in range(4):
-        y = 20 + i * 28
-        v.append(f'<rect x="{lx}" y="{y}" width="110" height="19" rx="4" stroke="{t["muted"]}" stroke-opacity=".6"/>'
-                 + T(lx + 9, y + 13.5, ["tblClients", "tblOrders", "tblParts", "tblPlants"][i], "mono", 9.5, t["muted"]))
-        v.append(f'<rect x="{rx}" y="{y}" width="110" height="19" rx="4" stroke="{t["ink"]}" stroke-opacity=".85"/>'
-                 + T(rx + 9, y + 13.5, ["dbo.Clients", "dbo.Orders", "dbo.Parts", "dbo.Plants"][i], "mono", 9.5, t["ink"]))
-        p = f"M{lx+110} {y+9.5}H{rx}"
-        v.append(f'<path d="{p}" stroke="{t["border"]}"/>')
-        for k in range(2):
-            v.append(f'<rect width="9" height="3" rx="1.5" y="-1.5" fill="{t["accent"]}"><animateMotion dur="2.6s" begin="{-(i*0.6+k*1.3):.2f}s" repeatCount="indefinite" path="{p}"/></rect>')
-    v.append(T(VW / 2, 152, "schema inferred  ·  batches validated  ·  audited", "mono", 9, t["muted"], anchor="middle"))
+def code(x, y, parts):
+    """One line of code in mono: parts = [(text, colour), ...]."""
+    out = []
+    for p, c in parts:
+        out.append(T(x, y, p, "mono", 9, c))
+        x += measure(p, "mono", 9)
+    return "".join(out)
+
+
+def appear(at, dur=6):
+    """Opacity animation: hidden until `at` (0-1 of the cycle), shown until the end."""
+    return (f'<animate attributeName="opacity" values="0;0;1;1;0" keyTimes="0;{at:.2f};{at + .04:.2f};.9;1" '
+            f'dur="{dur}s" repeatCount="indefinite"/>')
+
+
+def v_keel(t):
+    ink, mut, acc = t["ink"], t["muted"], t["accent"]
+    lines = [[("Table", ink), ('("campaigns", [', mut)],
+             [("  ", mut), ("text", acc), ('("name", unique=True),', mut)],
+             [("  ", mut), ("ref", acc), ('("release_id"),', mut)],
+             [("  ", mut), ("date", acc), ('("deadline"),', mut)],
+             [("  ", mut), ("choice", acc), ('("status"),', mut)],
+             [("])", ink)]]
+    v = [T(18, 20, "TABLES.PY", "mono", 8.5, mut, ls=1.2), T(198, 20, "/T/CAMPAIGNS", "mono", 8.5, mut, ls=1.2)]
+    for k, ln in enumerate(lines):
+        v.append(f'<g opacity="0">{appear(k * .05)}{code(18, 40 + k * 18, ln)}</g>')
+    v.append(f'<path d="M180 72l5 5-5 5" stroke="{acc}" stroke-width="1.4"/>')
+    x0, y0, w, cols = 198, 30, 166, [(208, "NAME", 40), (258, "RELEASE", 34), (308, "DEADLINE", 30)]
+    v.append(f'<rect x="{x0}" y="{y0}" width="{w}" height="102" rx="6" fill="{t["tile"]}" stroke="{t["border"]}"/>')
+    for cx, lab, _ in cols:
+        v.append(T(cx, y0 + 14, lab, "mono", 7, mut, ls=.8))
+        v.append(f'<rect x="{cx}" y="{y0 + 21}" width="44" height="9" rx="2.5" stroke="{t["border"]}"/>')
+    v.append(f'<path d="M{x0} {y0 + 36}H{x0 + w}" stroke="{t["border"]}"/>')
+    for r in range(4):
+        y = y0 + 44 + r * 15
+        row = "".join(f'<rect x="{cx}" y="{y}" width="{bw - 6 * ((r + i) % 3)}" height="5" rx="2.5" '
+                      f'fill="{acc if r == 1 and i == 0 else t["faint"]}"/>' for i, (cx, _, bw) in enumerate(cols))
+        v.append(f'<g opacity="0">{appear(.34 + r * .06)}{row}</g>')
+    v.append(T(VW / 2, 152, "screens  ·  row-level access  ·  audit  ·  any SQL engine", "mono", 9, mut, anchor="middle"))
     return "".join(v)
 
 
-def v_mint(t):
-    X = lambda u: 20 + u * (VW - 40)
-    Y = lambda v: 145 - v * 115
-    f = lambda u: 0.18 + 0.6 * u + 0.07 * math.sin(8 * u)
-    rnd = random.Random(3)
-    v = [f'<path d="M20 {Y(k/4):.0f}H{VW-20}" stroke="{t["border"]}" stroke-dasharray="2 5"/>' for k in range(1, 4)]
-    he = 0.68
-    us = [he + (1 - he) * i / 20 for i in range(21)]
-    band = "M" + " L".join(f"{X(u):.1f} {Y(f(u)+.03+.3*(u-he)):.1f}" for u in us) + " L" + " L".join(
-        f"{X(u):.1f} {Y(f(u)-.03-.3*(u-he)):.1f}" for u in reversed(us)) + "Z"
-    v.append(f'<path d="{band}" fill="{t["accent"]}" fill-opacity=".15"/>')
-    for i in range(28):
-        u = i / 27 * he
-        v.append(f'<circle cx="{X(u):.1f}" cy="{Y(f(u)+rnd.gauss(0,.05)):.1f}" r="1.8" fill="{t["muted"]}"/>')
-    d = "M" + " L".join(f"{X(u):.1f} {Y(f(u)):.1f}" for u in [he * i / 40 for i in range(41)])
-    v.append(f'<path d="{d}" stroke="{t["ink"]}" stroke-width="1.6"/>')
-    d2 = "M" + " L".join(f"{X(u):.1f} {Y(f(u)):.1f}" for u in us)
-    v.append(f'<path d="{d2}" stroke="{t["accent"]}" stroke-width="1.6" stroke-dasharray="4 4"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="1.2s" repeatCount="indefinite"/></path>')
-    v.append(pulse(round(X(1), 1), round(Y(f(1)), 1), t, 2.8))
-    v.append(T(20, 22, "UNITS / MONTH", "mono", 8.5, t["muted"], ls=1.2))
+def v_ferry(t):
+    mut, acc = t["muted"], t["accent"]
+    v = [T(18, 22, "LEGACY.ACCDB", "mono", 8.5, mut, ls=1.2), T(VW - 18, 22, "POSTGRESQL", "mono", 8.5, mut, anchor="end", ls=1.2)]
+    p = "M106 19H290"
+    v.append(f'<path d="{p}" stroke="{t["border"]}" stroke-dasharray="2 4"/>'
+             f'<circle r="2.4" fill="{acc}"><animateMotion dur="2.6s" repeatCount="indefinite" path="{p}"/></circle>')
+    x0, w = 104, 196
+    for i, (name, rows) in enumerate([("Customers", "1,204"), ("Voyages", "3,410"), ("Cargo", "12,880"), ("Invoices", "8,930")]):
+        y = 52 + i * 24
+        a, b = .06 + i * .17, .2 + i * .17
+        v.append(T(18, y, name, "mono", 9.5, t["ink"]))
+        v.append(f'<rect x="{x0}" y="{y - 6}" width="{w}" height="5" rx="2.5" fill="{t["border"]}"/>')
+        v.append(f'<rect x="{x0}" y="{y - 6}" width="0" height="5" rx="2.5" fill="{acc}"><animate attributeName="width" '
+                 f'values="0;0;{w};{w};0" keyTimes="0;{a:.2f};{b:.2f};.9;1" dur="6s" repeatCount="indefinite"/></rect>')
+        v.append(T(VW - 18, y, rows, "mono", 9, mut, anchor="end"))
+    v.append(T(VW / 2, 152, "capture  ·  check  ·  map  ·  order  ·  move", "mono", 9, mut, anchor="middle"))
     return "".join(v)
 
 
@@ -390,7 +413,7 @@ def v_amordoku(t):
     return "".join(v)
 
 
-def v_pixel(t):
+def v_quest(t):
     art = ["...11...11...", "..1221.1221..", ".12222122221.", ".12222222221.", "..122222221..",
            "...1222221...", "....12221....", ".....121.....", "......1......"]
     s = 9
@@ -401,8 +424,10 @@ def v_pixel(t):
             if c != ".":
                 px.append(f'<rect x="{x0 + j*s:.0f}" y="{30 + i*s}" width="{s-1}" height="{s-1}" fill="{t["ink"] if c == "1" else t["accent"]}"/>')
     v = [f'<g><animateTransform attributeName="transform" type="translate" values="0 0;0 -4;0 0" dur="1.6s" repeatCount="indefinite"/>{"".join(px)}</g>']
-    v.append("".join(f'<rect x="{18 + k*12}" y="134" width="10" height="4" fill="{t["faint"]}"/>' for k in range(29)))
-    v.append(T(18, 24, "LEVEL 01", "mono", 9, t["muted"], ls=1.2) + T(VW - 18, 24, "SCORE 000420", "mono", 9, t["muted"], anchor="end", ls=1.2))
+    v.append("".join(f'<rect x="{18 + k*12}" y="134" width="10" height="4" fill="{t["faint"]}"/>'
+                     f'<rect x="{18 + k*12}" y="134" width="10" height="4" fill="{t["accent"]}" opacity="0">{appear(.1 + k * .02)}</rect>'
+                     for k in range(29)))
+    v.append(T(18, 24, "FINAL BOSS", "mono", 9, t["muted"], ls=1.2) + T(VW - 18, 24, "ENERGY", "mono", 9, t["muted"], anchor="end", ls=1.2))
     return "".join(v)
 
 
@@ -496,18 +521,29 @@ def closing(t):
     defs, body = tile(0, 0, W, H, t, "gz", (0.5, 1.2))
     b = [body, kicker(W / 2, 54, "Contact", t).replace("<text ", '<text text-anchor="middle" ', 1)]
     b.append(rich(W / 2, 118, [("Let's build something ", "sans"), ("reliable", "accent"), (".", "sans")], 38, t, anchor="middle"))
-    b.append(T(W / 2, 160, "alejandro46520@gmail.com", "mono", 14, t["body"], anchor="middle"))
-    b.append(T(W / 2, 190, "linkedin.com/in/alejandrobuenogonzalez", "mono", 12, t["muted"], anchor="middle"))
-    return doc(H, "".join(b), t, "Let's build something reliable. alejandro46520@gmail.com", defs)
+    b.append(T(W / 2, 166, "linkedin.com/in/alejandrobuenogonzalez", "mono", 14, t["body"], anchor="middle"))
+    return doc(H, "".join(b), t, "Let's build something reliable. linkedin.com/in/alejandrobuenogonzalez", defs)
 
 
 PROJECTS = [
-    ("dben", "01", "DBEN", "Enterprise", "Legacy database migration framework", ["PHP 8", "SQL Server", "ADO / ODBC"], "Soon", v_dben),
-    ("mint", "02", "MINT", "Enterprise", "Production forecasting platform", ["PHP", "SQL Server", "JavaScript"], "Soon", v_mint),
-    ("maxi", "03", "MAXI", "Personal", "A personal operating system", ["Dashboard", "Forecasting", "Mobile"], "In progress", v_maxi),
-    ("amordoku", "04", "Amordoku", "Personal", "Personalised logic puzzle generator", ["Web app", "Puzzle generation"], "Soon", v_amordoku),
-    ("pixel", "05", "Pixel", "Personal", "Pixel-art web game", ["HTML", "CSS", "JavaScript"], "Soon", v_pixel),
+    ("keel", "01", "Keel", "Enterprise", "Metadata-driven kernel for business apps", ["Python", "FastAPI", "SQLAlchemy", "HTMX"], "Released", v_keel),
+    ("ferry", "02", "Ferry", "Enterprise", "Capture, check and move legacy databases", ["Python", "SQLAlchemy", "Access", "SQL Server"], "Released", v_ferry),
+    ("amordoku", "03", "Amordoku", "Personal", "Personalised logic puzzle generator", ["React", "TypeScript", "Web Worker", "PDF"], "Live", v_amordoku),
+    ("heartbeat-quest", "04", "Heartbeat Quest", "Personal", "A pixel-art love letter disguised as an RPG", ["TypeScript", "Canvas", "Web Audio"], "Playable", v_quest),
+    ("maxi", "05", "Maxi", "Personal", "A personal operating system", ["Dashboard", "Forecasting", "Mobile"], "In progress", v_maxi),
 ]
+
+
+def write(path, svg):
+    """Write only real changes: embedded fonts differ from one fontTools build to another."""
+    fonts = re.compile(r"base64,[^)]+")
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as fh:
+            if fonts.sub("", fh.read()) == fonts.sub("", svg):
+                return
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(svg)
+
 
 if __name__ == "__main__":
     for th, t in THEMES.items():
@@ -527,7 +563,6 @@ if __name__ == "__main__":
         for key, idx, nm, kind, desc, st, status, vis in PROJECTS:
             files[f"card-{key}"] = card(t, f"g{key}", idx, nm, kind, desc, st, status, vis(t))
         for k, v in files.items():
-            with open(os.path.join(OUT, f"{k}-{th}.svg"), "w", encoding="utf-8") as fh:
-                fh.write(v)
+            write(os.path.join(OUT, f"{k}-{th}.svg"), v)
     tot = sum(os.path.getsize(os.path.join(OUT, f)) for f in os.listdir(OUT))
     print("ok", len(os.listdir(OUT)), "files,", tot // 1024, "KB")
