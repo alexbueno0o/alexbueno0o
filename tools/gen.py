@@ -39,7 +39,7 @@ FONTS = {
     "sans-b": ("inter/files/inter-latin-600-normal.woff2", "IN", 600, "normal"),
     "mono": ("jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2", "JB", 400, "normal"),
 }
-CHARS = "".join(chr(c) for c in range(32, 127)) + "áéíóúàèòÁÉÍÓÚñÑüïç·–’→↗"
+CHARS = "".join(chr(c) for c in range(32, 127)) + "áéíóúàèòÁÉÍÓÚñÑüïç·–’→↗€"
 _tt, _b64 = {}, {}
 
 
@@ -382,17 +382,28 @@ def v_ferry(t):
 
 
 def v_maxi(t):
-    v = []
-    for i, lab in enumerate(["Finance", "Health", "Agenda", "Career"]):
-        cx, cy, r = 50 + i * 94, 74, 30
-        p = [0.72, 0.58, 0.86, 0.64][i]
-        c = 2 * math.pi * r
-        v.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{t["border"]}" stroke-width="5"/>')
-        v.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{t["accent"] if i == 0 else t["ink"]}" stroke-width="5" stroke-linecap="round" '
-                 f'stroke-dasharray="{c:.1f}" stroke-dashoffset="{c*(1-p):.1f}" transform="rotate(-90 {cx} {cy})">'
-                 f'<animate attributeName="stroke-dashoffset" values="{c:.1f};{c*(1-p):.1f};{c*(1-p):.1f};{c:.1f}" keyTimes="0;.3;.85;1" dur="7s" begin="{-i*0.4}s" repeatCount="indefinite" calcMode="spline" keySplines=".4 0 .2 1;0 0 1 1;.4 0 .2 1"/></circle>')
-        v.append(T(cx, cy + 5, f"{int(p*100)}", "sans-b", 14, t["ink"], anchor="middle"))
-        v.append(T(cx, 135, lab.upper(), "mono", 8.5, t["muted"], anchor="middle", ls=1.2))
+    """An orb that listens and a conversation: the instant route first, then the model with a tool."""
+    acc, ink, mut = t["accent"], t["ink"], t["muted"]
+    gid = "orb" + acc.lstrip("#")
+    v = [f'<defs><radialGradient id="{gid}" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#eafffa"/>'
+         f'<stop offset=".45" stop-color="{acc}"/><stop offset="1" stop-color="{ink}" stop-opacity=".55"/></radialGradient></defs>',
+         f'<circle cx="58" cy="64" r="40" stroke="{acc}" stroke-opacity=".35">'
+         f'<animate attributeName="r" values="36;44;36" dur="2.4s" repeatCount="indefinite"/>'
+         f'<animate attributeName="stroke-opacity" values=".45;0;.45" dur="2.4s" repeatCount="indefinite"/></circle>',
+         f'<circle cx="58" cy="64" r="29" fill="url(#{gid})"><animate attributeName="r" values="28;30.5;28" dur="2.4s" '
+         f'repeatCount="indefinite"/></circle>']
+    for k in range(9):
+        x, low, high = 34 + k * 6, 3 + (k % 3), 8 + (4 - abs(4 - k)) * 3
+        v.append(f'<rect x="{x}" y="118" width="3" height="{low}" rx="1.5" fill="{acc}"><animate attributeName="height" '
+                 f'values="{low};{high};{low}" dur="{0.7 + k % 4 * 0.15:.2f}s" repeatCount="indefinite"/>'
+                 f'<animate attributeName="y" values="{124 - low / 2};{124 - high / 2};{124 - low / 2}" dur="{0.7 + k % 4 * 0.15:.2f}s" '
+                 f'repeatCount="indefinite"/></rect>')
+    lines = [(30, "mono", 9, mut, "→ I spent 12.50 on lunch", 0.05), (48, "sans", 12, ink, "Logged €12.50 for lunch.", 0.12),
+             (62, "mono", 8, acc, "INSTANT · 4 MS · LOG_EXPENSE", 0.16), (88, "mono", 9, mut, "→ and in 10 years, saving 200 more?", 0.36),
+             (106, "sans", 12, ink, "Most likely around €122,000.", 0.5), (120, "mono", 8, acc, "LOCAL MODEL · TOOL: PROJECTION", 0.54)]
+    for y, font, size, colour, text, at in lines:
+        v.append(f'<g opacity="0">{appear(at, 8)}{T(118, y, text, font, size, colour, ls=1 if size == 8 else 0)}</g>')
+    v.append(T(VW / 2, 152, "voice  ·  local LLM  ·  tools  ·  memory  ·  evals", "mono", 9, mut, anchor="middle"))
     return "".join(v)
 
 
@@ -530,7 +541,7 @@ PROJECTS = [
     ("ferry", "02", "Ferry", "Enterprise", "Capture, check and move legacy databases", ["Python", "SQLAlchemy", "Access", "SQL Server"], "Released", v_ferry),
     ("amordoku", "03", "Amordoku", "Personal", "Personalised logic puzzle generator", ["React", "TypeScript", "Web Worker", "PDF"], "Live", v_amordoku),
     ("heartbeat-quest", "04", "Heartbeat Quest", "Personal", "A pixel-art love letter disguised as an RPG", ["TypeScript", "Canvas", "Web Audio"], "Playable", v_quest),
-    ("maxi", "05", "Maxi", "Personal", "A personal operating system", ["Dashboard", "Forecasting", "Mobile"], "In progress", v_maxi),
+    ("maxi", "05", "Maxi", "Personal", "A personal assistant you talk to, on local AI", ["Python", "Svelte", "Ollama", "Voice", "MCP"], "Released", v_maxi),
 ]
 
 
